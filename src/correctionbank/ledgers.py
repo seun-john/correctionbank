@@ -201,8 +201,9 @@ def corrections(data: dict[str, Any], db_path: str | Path) -> dict[str, Any]:
                 raise InputError("'reason' must be a string")
             _retire(db, scope, ident, reason, None)
             findings.append(
-                finding("RETIRED", "Rule retired; it stays on record but is not exported.",
-                        rule=ident)
+                finding(
+                    "RETIRED", "Rule retired; it stays on record but is not exported.", rule=ident
+                )
             )
         rules = _scope_rules(db, scope)
         sections = [
@@ -265,8 +266,14 @@ def evaluate_expectation(expected: dict[str, Any], actual: Any) -> list[tuple[st
     checks: list[tuple[str, bool]] = []
     if "equals" in expected:
         checks.append(("equals", canonical(actual) == canonical(expected["equals"])))
-    for key in ("contains", "not_contains", "contains_i", "not_contains_i", "matches",
-                "not_matches"):
+    for key in (
+        "contains",
+        "not_contains",
+        "contains_i",
+        "not_contains_i",
+        "matches",
+        "not_matches",
+    ):
         if key in expected:
             terms = expected[key]
             if not isinstance(terms, list) or not all(isinstance(t, str) for t in terms):
