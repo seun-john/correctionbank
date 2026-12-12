@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import math
+import os
 import re
 import sqlite3
 from collections.abc import Iterator
@@ -54,6 +56,8 @@ def load(path: str | Path) -> Any:
         return json.loads(Path(path).read_text(encoding="utf-8"), parse_constant=reject)
     except json.JSONDecodeError as exc:
         raise InputError(f"{path}: invalid JSON ({exc})") from exc
+    except RecursionError:
+        raise InputError(f"{path}: JSON is nested too deeply") from None
     except (OSError, UnicodeError) as exc:
         raise InputError(f"Cannot read {path}: {exc}") from exc
 
@@ -170,6 +174,13 @@ def database(path: str | Path) -> Iterator[sqlite3.Connection]:
     `with sqlite3.connect(...)` only commits; it leaves the file open, which on Windows
     keeps it locked until the process exits.
     """
+    target = Path(path)
+    if not target.exists():
+        # The ledgers are plain text (client names, thesis details): create the file readable
+        # by its owner only. Windows ignores the mode; the folder's permissions apply there.
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with contextlib.suppress(FileExistsError):
+            os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600))
     db = sqlite3.connect(path)
     try:
         yield db

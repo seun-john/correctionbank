@@ -31,7 +31,7 @@ COMMANDS = {
     "corrections": Command(
         _corrections,
         "Store and export scoped correction rules",
-        frozenset({"ADDED", "DUPLICATE_IGNORED"}),
+        frozenset({"ADDED", "DUPLICATE_IGNORED", "RETIRED"}),
         options=[DB_OPTION],
         protect=("database",),
     ),
@@ -45,7 +45,7 @@ COMMANDS = {
     "decisions": Command(
         _decisions,
         "Record decisions and check tracked files for drift",
-        frozenset({"ADDED", "UNCHANGED", "FILE_CHANGED_DECISION_INTACT"}),
+        frozenset({"ADDED", "UNCHANGED", "TEXT_UNCHANGED", "FILE_CHANGED_DECISION_INTACT"}),
         options=[DB_OPTION, ROOT_OPTION],
         protect=("database",),
     ),
