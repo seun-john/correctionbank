@@ -133,7 +133,7 @@ def test_cases_are_immutable(db: Path) -> None:
 
 def test_bad_expectation_is_rejected_before_storing(db: Path) -> None:
     with pytest.raises(InputError):
-        add_case(db, expected={"matches": ["x"]})
+        add_case(db, expected={"resembles": ["x"]})
     with pytest.raises(InputError):
         add_case(db, expected={})
     assert failures({"scope": "bot"}, db)["cases"] == []
